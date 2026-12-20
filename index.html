@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>A letter for Makayla</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#e8e3ec; --dot:#cdc5d6; --paper:#fffdf9; --ink:#2d2938; --muted:#6a6377;
+  --accent:#b03a6a; --env:#f6c4d6; --env-d:#e9a9c0; --tape:#f1d487;
+  --shadow:0 1px 0 rgba(45,41,56,.06),0 10px 24px rgba(45,41,56,.16);
+  --hand:'Caveat','Segoe Script','Bradley Hand',cursive;
+  --type:'Courier Prime','Courier New',monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#211d29; --dot:#463f55; --paper:#2d2837; --ink:#f1ecf5; --muted:#b2aabf;
+  --accent:#f08cb0; --env:#7b4259; --env-d:#643349; --tape:#a98c3c;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.4);
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:24px 24px;
+  color:var(--ink);font-family:var(--type);
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+}
+.stage{width:100%;max-width:560px}
+/* envelope */
+.env-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+.envelope{
+  position:relative;width:min(88vw,380px);aspect-ratio:3/2;background:var(--env);border-radius:4px;
+  box-shadow:var(--shadow);border:0;padding:0;cursor:pointer;color:inherit;
+}
+.envelope::before{ /* bottom V */
+  content:"";position:absolute;inset:0;border-radius:4px;
+  background:linear-gradient(to top right,transparent 49.5%,var(--env-d) 50%) left/50% 100% no-repeat,
+             linear-gradient(to top left,transparent 49.5%,var(--env-d) 50%) right/50% 100% no-repeat;
+}
+.flap{
+  position:absolute;left:0;right:0;top:0;height:62%;background:var(--env-d);
+  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;
+}
+.seal{
+  position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);
+  background:var(--accent);border-radius:50%;display:grid;place-items:center;
+  color:#fff;font-family:var(--hand);font-size:2rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:opacity .3s;
+}
+.to{font-family:var(--hand);font-size:2.2rem;line-height:1.1;text-align:center}
+.tap{color:var(--muted);font-size:.95rem}
+.envelope:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.opened .flap{transform:rotateX(180deg)}
+.opened .seal{opacity:0}
+/* letter */
+.letter-wrap{display:none;width:100%}
+.letter-wrap.show{display:block}
+.letter{
+  position:relative;background:var(--paper);border-radius:3px;box-shadow:var(--shadow);
+  padding:44px 26px 32px;border:1px solid var(--dot);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 41px,var(--dot) 42px);
+  background-position:0 20px;
+  animation:rise .8s ease both;
+}
+.letter::before{
+  content:"";position:absolute;top:-12px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(-3deg);
+  background:var(--tape);opacity:.9;
+}
+.letter p{
+  font-family:var(--hand);font-size:clamp(1.5rem,5.4vw,1.9rem);line-height:42px;margin:0 0 42px;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.letter p:last-child{margin-bottom:0}
+.letter p.sign{text-align:right;color:var(--accent);font-weight:700}
+.again{margin-top:6px;text-align:center}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:inherit;padding:8px;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.flap{transition:none}.letter{animation:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div id="envBox" class="env-wrap">
+    <button class="envelope" id="env" type="button" aria-label="Open the letter">
+      <span class="flap"></span><span class="seal">M</span>
+    </button>
+    <div class="to">For Makayla</div>
+    <div class="tap">tap to open</div>
+  </div>
+  <div id="letterWrap" class="letter-wrap">
+    <article class="letter" id="letter" aria-live="polite"></article>
+    <div class="again"><button class="link" id="close" type="button">Fold it back up</button></div>
+  </div>
+</main>
+<script>
+(function(){
+  var env = document.getElementById('env'), box = document.getElementById('envBox');
+  var wrap = document.getElementById('letterWrap'), letter = document.getElementById('letter');
+  var loaded = false, loading = false;
+  function render(text){
+    letter.textContent = '';
+    var parts = text.replace(/\r/g,'').trim().split(/\n\s*\n/);
+    parts.forEach(function(t, i){
+      var p = document.createElement('p');
+      p.textContent = t.trim();
+      if (i === parts.length - 1 && /^(love|yours|forever|always|with)\b/i.test(t.trim()) && t.trim().length < 60) p.className = 'sign';
+      letter.appendChild(p);
+    });
+  }
+  function load(){
+    if (loaded || loading) return Promise.resolve();
+    loading = true;
+    return fetch('letter.txt?v=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ if (!r.ok) throw new Error('bad'); return r.text(); })
+      .then(function(t){ if (!t.trim()) throw new Error('empty'); render(t); loaded = true; })
+      .catch(function(){ render("I wrote you a letter, but it won't load right now. Try again in a minute."); })
+      .then(function(){ loading = false; });
+  }
+  function open(){
+    env.classList.add('opened');
+    load().then(function(){
+      setTimeout(function(){
+        box.style.display = 'none'; wrap.classList.add('show'); window.scrollTo(0,0);
+      }, 650);
+    });
+  }
+  env.addEventListener('click', open);
+  document.getElementById('close').addEventListener('click', function(){
+    wrap.classList.remove('show'); box.style.display = ''; env.classList.remove('opened'); loaded = false; window.scrollTo(0,0);
+  });
+})();
+</script>
+</body>
+</html>
